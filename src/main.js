@@ -7,8 +7,11 @@ import menu from './scenes/menu.js';
 import album from './scenes/album.js';
 import intro from './scenes/cutscenes/crashCove.js';
 import lakeEscape from './scenes/minigames/lakeEscape.js';
+import overworld from './scenes/overworld/index.js';
+import reel from './scenes/reel.js';
+import summary from './scenes/summary.js';
 
-const registry = { menu, album, intro, lakeEscape };
+const registry = { menu, album, intro, lakeEscape, overworld, reel, summary };
 
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('game'));
 const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d', { alpha: false }));

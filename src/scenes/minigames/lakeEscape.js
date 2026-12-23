@@ -98,6 +98,31 @@ function create(ctx) {
   const rect = makeRect(g);
   const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (ui.querySelector('#' + id));
 
+  // Encounter mode: launched by a bear charge in the overworld. Same game, but the
+  // result is handed back to the run instead of replaying.
+  /** @type {{ night?: boolean, runMul?: number, swimMul?: number } | null} */
+  const enc = ctx.params.encounter || null;
+  const runMul = enc ? enc.runMul || 1 : 1;
+  const swimMul = enc ? enc.swimMul || 1 : 1;
+  if (enc) {
+    $('btn-r').style.display = 'none';
+    $('btn-menu').style.display = 'none';
+    const startCard = /** @type {HTMLElement} */ ($('start-overlay').querySelector('.card'));
+    /** @type {HTMLElement} */ (startCard.querySelector('.title')).textContent = 'A BEAR!';
+    /** @type {HTMLElement} */ (startCard.querySelector('.subtitle')).innerHTML =
+      'It burst out of the trees!<br/>Your only chance: across the lake. Stay on the logs; it swims faster than you.';
+    $('btn-play').textContent = 'RUN!';
+    $('btn-play-again').textContent = 'CONTINUE';
+    $('btn-retry').textContent = 'CONTINUE';
+    /** @type {HTMLElement} */ ($('gameover-overlay').querySelector('.subtitle')).textContent = 'The bear dragged you down in the shallows. You crawl away, badly hurt...';
+  }
+  let finished = false;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    go('overworld', { encounterResult: { status: state === 'victory' ? 'escaped' : 'caught', waterFalls } });
+  }
+
   // =========================================================
   // SFX (built on the shared chiptune primitives)
   // =========================================================
@@ -221,8 +246,8 @@ function create(ctx) {
   };
 
   bindTap(listen, $('btn-play'), handleStartTrigger);
-  bindTap(listen, $('btn-play-again'), handleStartTrigger);
-  bindTap(listen, $('btn-retry'), handleStartTrigger);
+  bindTap(listen, $('btn-play-again'), (e) => (enc ? (e.preventDefault(), finish()) : handleStartTrigger(e)));
+  bindTap(listen, $('btn-retry'), (e) => (enc ? (e.preventDefault(), finish()) : handleStartTrigger(e)));
   bindTap(listen, $('btn-r'), handleStartTrigger);
   bindTap(listen, $('btn-menu'), (e) => { e.preventDefault(); go('menu'); });
   bindTap(listen, el.btnMute, (e) => {
@@ -238,18 +263,19 @@ function create(ctx) {
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space', 'Enter'].includes(e.code)) {
       e.preventDefault();
     }
-    if (e.code === 'Escape') { go('menu'); return; }
+    if (e.code === 'Escape') { if (!enc) go('menu'); return; }
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Enter') {
       audio.init();
       if (state === 'start' || state === 'gameover' || state === 'victory') {
-        startGame();
+        if (enc && state !== 'start') finish();
+        else startGame();
         return;
       }
       if (e.code !== 'Enter') hitJump();
     }
-    if (e.code === 'KeyR' && state !== 'start') {
+    if (e.code === 'KeyR' && state !== 'start' && !enc) {
       audio.init();
       startGame();
     }
@@ -387,9 +413,15 @@ function create(ctx) {
     el.vicFalls.textContent = waterFalls === 0 ? '0 (DRY!)' : `${waterFalls}`;
 
     const gains = [];
-    gains.push(['AGILITY', waterFalls === 0 ? '+3 (Dry Run Bonus)' : '+2']);
-    if (waterFalls > 0) gains.push(['SWIMMING', '+2']);
-    gains.push(['ENDURANCE', '+1']);
+    if (enc) {
+      gains.push(['SPRINTING XP', '+10']);
+      gains.push(['SWIMMING XP', waterFalls > 0 ? '+8' : '+2']);
+      if (waterFalls === 0) gains.push(['REEL', 'DRY RUN']);
+    } else {
+      gains.push(['AGILITY', waterFalls === 0 ? '+3 (Dry Run Bonus)' : '+2']);
+      if (waterFalls > 0) gains.push(['SWIMMING', '+2']);
+      gains.push(['ENDURANCE', '+1']);
+    }
 
     el.vicRpgList.innerHTML = gains
       .map(([label, val]) => `<div class="rpg-row"><span>${label}</span><span>${val}</span></div>`)
@@ -467,10 +499,10 @@ function create(ctx) {
     else if (player.jumpBuf > 0) player.jumpBuf -= dt;
 
     // Horizontal speed (player is noticeably slower swimming!)
-    const runBase = 96;
-    const runFast = 122;
-    const swimBase = 34;
-    const swimFast = 54;
+    const runBase = 96 * runMul;
+    const runFast = 122 * runMul;
+    const swimBase = 34 * swimMul;
+    const swimFast = 54 * swimMul;
 
     if (!player.inWater) {
       let tvx = runBase;
@@ -854,6 +886,7 @@ function create(ctx) {
     drawPlayer();
     drawLakeWater(rect, camX, time, WATER_Y);
     for (const p of particles) rect(p.x - camX, p.y, p.s, p.s, p.c);
+    if (enc && enc.night) rect(0, 0, g.canvas.width, g.canvas.height, 'rgba(8,12,40,0.5)');
     g.restore();
   }
 

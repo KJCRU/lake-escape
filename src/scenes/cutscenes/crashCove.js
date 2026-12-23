@@ -316,7 +316,7 @@ function create(ctx) {
 
   listen($('btn-start'), 'click', (/** @type {Event} */ e) => { e.stopPropagation(); restartCutscene(); });
   listen($('btn-replay'), 'click', (/** @type {Event} */ e) => { e.stopPropagation(); restartCutscene(); });
-  listen(canvas, 'click', () => restartCutscene());
+  listen(canvas, 'click', () => { if (params.then && checkedReel) go(params.then); else if (!params.then) restartCutscene(); });
   listen(btnSound, 'click', (/** @type {Event} */ e) => {
     e.stopPropagation();
     audio.init();
@@ -327,13 +327,24 @@ function create(ctx) {
     setCrt(!save.settings.crt);
     syncCrt();
   });
-  listen($('btn-menu'), 'click', (/** @type {Event} */ e) => { e.stopPropagation(); go('menu'); });
+  // `then` = this intro opens a new run: MENU becomes SKIP / BEGIN and leads into the game.
+  const then = params.then || null;
+  const btnMenu = $('btn-menu');
+  const proceed = () => { sfx.stopContinuous(); go(then || 'menu'); };
+  if (then) {
+    btnMenu.textContent = 'SKIP \u25B6';
+    btnMenu.classList.remove('secondary');
+    const hint = /** @type {HTMLElement | null} */ (below.querySelector('.hint-text'));
+    if (hint) hint.innerHTML = 'SPACE / ENTER TO BEGIN WHEN READY &bull; ESC TO SKIP';
+  }
+  listen(btnMenu, 'click', (/** @type {Event} */ e) => { e.stopPropagation(); proceed(); });
   listen(window, 'keydown', (/** @type {KeyboardEvent} */ e) => {
     if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
-      restartCutscene();
+      if (then && checkedReel) proceed();
+      else if (!then) restartCutscene();
     } else if (e.code === 'Escape') {
-      go('menu');
+      proceed();
     }
   });
 
@@ -480,6 +491,7 @@ function create(ctx) {
     // Collectible "REEL SAVED" badge on first view
     if (elapsed >= T_TITLE + 0.55 && !checkedReel) {
       checkedReel = true;
+      if (then) { btnMenu.textContent = 'BEGIN \u25B6'; btnMenu.classList.add('ready'); }
       announceReel(save, REEL_ID);
     }
   }
