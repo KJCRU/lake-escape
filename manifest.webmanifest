@@ -1,0 +1,16 @@
+{
+  "name": "Lake Escape",
+  "short_name": "Lake Escape",
+  "description": "A pixel-art mountain survival game. Survive 14 days before the blizzard.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1926",
+  "theme_color": "#0b1926",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

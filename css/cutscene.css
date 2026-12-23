@@ -1,0 +1,39 @@
+/* Cutscene player: start prompt over the stage + control bar under it. */
+
+#start-prompt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 15, 25, 0.45);
+  z-index: 10;
+  gap: 14px;
+  pointer-events: auto;
+  transition: opacity 0.25s ease;
+}
+#start-prompt.hidden { opacity: 0; pointer-events: none; }
+
+.prompt-badge {
+  background: rgba(12, 28, 44, 0.92);
+  border: 3px solid #fff;
+  box-shadow: 0 6px 0 #040b12;
+  padding: 10px 14px;
+  font-size: 9px;
+  color: #cde8f7;
+  text-align: center;
+  line-height: 1.5;
+}
+
+#controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  z-index: 12;
+}
+
+.hint-text { font-size: 8px; color: #7ea8c7; text-align: center; margin-top: 12px; }
+#below-stage { display: flex; flex-direction: column; align-items: center; }

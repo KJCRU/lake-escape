@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Lake Escape</title>
+  <meta name="description" content="A pixel-art mountain survival game. Survive 14 days before the blizzard." />
+  <meta name="theme-color" content="#0b1926" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="preload" href="assets/fonts/PressStart2P-Regular.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/lake-escape.css" />
+  <link rel="stylesheet" href="css/cutscene.css" />
+  <link rel="stylesheet" href="css/menu.css" />
+</head>
+<body data-mode="full">
+  <div id="app">
+    <div id="stage">
+      <canvas id="game" width="448" height="252"></canvas>
+      <div id="scanlines"></div>
+      <div id="scene-ui"></div>
+
+      <!-- Collectible Reel Saved corner badge (shared by every scene) -->
+      <div id="reel-toast" aria-live="polite">
+        <div class="reel-kicker"></div>
+        <div class="reel-title"></div>
+      </div>
+    </div>
+    <div id="below-stage"></div>
+
+    <div id="rotate-hint">
+      <div class="card">
+        <div class="title" style="font-size:16px;">ROTATE DEVICE</div>
+        <p class="subtitle">Turn your phone horizontally for the best widescreen view!</p>
+      </div>
+    </div>
+
+    <noscript><p style="padding:20px">Lake Escape needs JavaScript enabled.</p></noscript>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

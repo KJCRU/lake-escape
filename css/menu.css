@@ -1,0 +1,52 @@
+/* Title menu + Reel Album. */
+
+.menu-card { max-width: 400px; }
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 4px auto 18px;
+  max-width: 300px;
+}
+.menu-list .btn-pixel { font-size: 11px; padding: 11px 16px; }
+.menu-toggles { display: flex; justify-content: center; gap: 10px; }
+
+.album-card {
+  max-width: 560px;
+  max-height: calc(100% - 8px);
+  overflow-y: auto;
+  text-align: left;
+  -webkit-overflow-scrolling: touch;
+}
+.album-card .title, .album-card .subtitle { text-align: center; }
+.album-card .subtitle { color: var(--safe); }
+
+.reel-cat { font-size: 9px; color: #8ecae6; margin: 16px 0 8px; font-weight: normal; }
+.reel-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.reel-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0d2030;
+  border: 3px solid #2b5478;
+  padding: 8px 10px;
+  font-size: 9px;
+  min-height: 40px;
+}
+.reel-row.unlocked { border-color: var(--safe); }
+.reel-no { color: var(--accent); flex: 0 0 auto; }
+.reel-name { flex: 1 1 auto; line-height: 1.5; }
+.reel-name small { display: block; font-size: 7px; color: #7ea8c7; margin-top: 4px; }
+.reel-row.locked .reel-name { color: #6f8ca3; }
+.reel-row .icon-btn { font-size: 8px; padding: 5px 7px; }
+.reel-tag { font-size: 7px; color: #6f8ca3; border: 2px solid #2b5478; padding: 3px 5px; }
+
+.album-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.album-actions .icon-btn { font-size: 8px; }

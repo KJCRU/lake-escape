@@ -1,0 +1,10 @@
+{
+  "name": "lake-escape",
+  "private": true,
+  "type": "module",
+  "description": "Zero-build static pixel-art survival game. No dependencies: package.json only exists for test/serve shortcuts.",
+  "scripts": {
+    "start": "python -m http.server 8080",
+    "test": "node --test \"tests/**/*.test.js\""
+  }
+}
