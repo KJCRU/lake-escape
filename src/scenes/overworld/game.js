@@ -103,6 +103,8 @@ export function createGame(run, save) {
     pendingEncounter: null,
     /** @type {{ tx: number, ty: number } | null} */
     prompt: null,
+    /** @type {{ id: number, t: number } | null} */
+    breakArm: null,
     /** @type {any} */
     ending: null,
     weather: C.weatherOf(run.seed, C.dayOf(run.minutes)),
@@ -425,10 +427,51 @@ export function maxStamina(game) {
   return 100 + (game.attrs.end - 1) * 10;
 }
 
-/** Feet hitbox (8x6) is clear? @param {Game} game @param {number} x @param {number} y */
+/** Corners of the feet hitbox (8x6) at a position. */
+const feetPts = (/** @type {number} */ x, /** @type {number} */ y) => [[x - 4, y - 6], [x + 3, y - 6], [x - 4, y - 1], [x + 3, y - 1]];
+
+/** Tile indices the player's feet currently overlap. @param {Game} game */
+export function feetTiles(game) {
+  const p = game.run.player;
+  return new Set(feetPts(p.x, p.y).map(([px, py]) => Math.floor(py / TILE) * game.world.W + Math.floor(px / TILE)));
+}
+
+/**
+ * Make sure the player's feet are clear of tile (tx, ty), nudging them straight
+ * back (away from where they face) if needed. Returns false if there's no room.
+ * @param {Game} game @param {number} tx @param {number} ty
+ */
+export function stepOutOf(game, tx, ty) {
+  if (!feetTiles(game).has(ty * game.world.W + tx)) return true;
+  const p = game.run.player;
+  let { x, y } = p;
+  if (p.facing === 'up') y = (ty + 1) * TILE + 6;
+  else if (p.facing === 'down') y = ty * TILE;
+  else if (p.facing === 'left') x = (tx + 1) * TILE + 4;
+  else x = tx * TILE - 4;
+  const clear = feetPts(x, y).every(([px, py]) => {
+    const ax = Math.floor(px / TILE);
+    const ay = Math.floor(py / TILE);
+    return !(ax === tx && ay === ty) && canEnter(game, ax, ay);
+  });
+  if (!clear) return false;
+  p.x = x;
+  p.y = y;
+  return true;
+}
+
+/**
+ * Feet hitbox is clear at (x, y)? Tiles the feet already overlap never block,
+ * so the player can always step out of something (e.g. a wall built underfoot).
+ * @param {Game} game @param {number} x @param {number} y
+ */
 function boxFree(game, x, y) {
-  const pts = [[x - 4, y - 6], [x + 3, y - 6], [x - 4, y - 1], [x + 3, y - 1]];
-  return pts.every(([px, py]) => canEnter(game, Math.floor(px / TILE), Math.floor(py / TILE)));
+  const here = feetTiles(game);
+  return feetPts(x, y).every(([px, py]) => {
+    const tx = Math.floor(px / TILE);
+    const ty = Math.floor(py / TILE);
+    return canEnter(game, tx, ty) || here.has(ty * game.world.W + tx);
+  });
 }
 
 /** Explain why the player can't go somewhere (cliffs). */

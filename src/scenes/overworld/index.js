@@ -11,7 +11,8 @@ import {
   createGame, updatePlayer, saveGame, snapshot, notify, addXp, unlockReel, hurt,
   nearLitFire, nearShelter, facingTile, playerTile, skill, campInfo,
 } from './game.js';
-import { getInteraction, craft, eat, heal, lightTorch, sleep, updateFishing, fishingAct, endFishing } from './actions.js';
+import { getInteraction, craft, eat, heal, lightTorch, sleep, updateFishing, fishingAct, endFishing, breakStructure, breakTarget } from './actions.js';
+import { STRUCTURES } from '../../state/items.js';
 import { updateWildlife } from './wildlife.js';
 import { createRenderer } from './render.js';
 import { createHud } from './hud.js';
@@ -57,6 +58,7 @@ function create(ctx) {
     eat: () => game.mode === 'play' && eat(game),
     heal: () => game.mode === 'play' && heal(game),
     torch: () => game.mode === 'play' && lightTorch(game),
+    brk: () => game.mode === 'play' && breakStructure(game),
     sleep: doSleep,
     craft: (r) => { craft(game, r); },
     pause: (open) => {
@@ -121,6 +123,7 @@ function create(ctx) {
       case 'KeyT': if (game.mode === 'play') lightTorch(game); break;
       case 'KeyZ': doSleep(); break;
       case 'KeyM': hud.toggleMap(); break;
+      case 'KeyB': if (game.mode === 'play') breakStructure(game); break;
       default: break;
     }
   }, { passive: false });
@@ -309,7 +312,11 @@ function create(ctx) {
     if (run.player.health <= 0 && game.mode !== 'ended') die();
 
     const it = game.mode === 'play' ? getInteraction(game) : null;
-    hud.setPrompt(game.mode === 'fishing' ? (game.fishing && game.fishing.phase === 'reel' ? 'REEL IN NOW!' : 'WAIT FOR THE BITE...') : it ? it.label : '');
+    const bt = game.mode === 'play' ? breakTarget(game) : null;
+    hud.setPrompt(
+      game.mode === 'fishing' ? (game.fishing && game.fishing.phase === 'reel' ? 'REEL IN NOW!' : 'WAIT FOR THE BITE...') : it ? it.label : '',
+      bt ? `BREAK ${STRUCTURES[bt.type].name}` : '',
+    );
     game.prompt = it ? facingTile(game) : null;
   }
 

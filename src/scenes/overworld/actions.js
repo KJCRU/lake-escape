@@ -3,12 +3,12 @@
 import { T, O, TILE, isWater } from '../../world/tiles.js';
 import * as C from '../../sim/clock.js';
 import { stepSurvival, ambientWarmth } from '../../sim/survival.js';
-import { ITEMS, RECIPES, FOOD_IDS } from '../../state/items.js';
+import { ITEMS, RECIPES, FOOD_IDS, STRUCTURES } from '../../state/items.js';
 import { SKILLS } from '../../state/stats.js';
 import {
   objAt, tileAt, structureAt, bushRipe, skill, count, addItem, hasAll, takeAll, notify, floater,
   addXp, unlockReel, facingTile, playerTile, campInfo, nearLitFire, rebuildStructIndex, knowsNightshade,
-  itemName, sfx, canEnter, inMap, foodCount, hurt,
+  itemName, sfx, canEnter, inMap, foodCount, hurt, stepOutOf,
 } from './game.js';
 
 /** @typedef {import('./game.js').Game} Game */
@@ -366,10 +366,15 @@ export function craft(game, r) {
       sfx.deny();
       return false;
     }
+    if (STRUCTURES[r.build].blocks && !stepOutOf(game, tx, ty)) {
+      notify(game, "No room to step back. Move and try again.", '#ffbe3b');
+      sfx.deny();
+      return false;
+    }
     if (o !== O.NONE) game.run.deltas[ty * game.world.W + tx] = { gone: true };
     takeAll(game, cost);
     game.run.structures.push({
-      id: game.run.nextId++, type: /** @type {any} */ (r.build), x: tx, y: ty,
+      id: game.run.nextId++, type: /** @type {any} */ (r.build), x: tx, y: ty, paid: { ...cost },
       ...(r.build === 'campfire' ? { lit: false, fuel: 0 } : {}),
       ...(r.build === 'cache' ? { store: {} } : {}),
     });
@@ -385,6 +390,59 @@ export function craft(game, r) {
   addXp(game, r.skill, r.xp);
   sfx.craft();
   return true;
+}
+
+// ---------------------------------------------------------------------------
+// Break (deconstruct) a structure for half its materials back
+// ---------------------------------------------------------------------------
+/** Structure you'd break: the one you're facing, else the one underfoot (tripwires). @param {Game} game */
+export function breakTarget(game) {
+  const f = facingTile(game);
+  const h = playerTile(game);
+  const s = structureAt(game, f.tx, f.ty) || structureAt(game, h.tx, h.ty);
+  return s && !s.natural ? s : null;
+}
+
+/** Materials returned for breaking `s`: half of what was paid, rounded up. @param {any} s */
+export function breakRefund(s) {
+  const recipe = RECIPES.find((r) => r.build === s.type);
+  const paid = s.paid || (recipe ? recipe.cost : {});
+  /** @type {Record<string, number>} */
+  const out = {};
+  for (const [k, n] of Object.entries(paid)) if (n > 0) out[k] = Math.ceil(n / 2);
+  return out;
+}
+
+/** Press once to arm, again within 2s to break. @param {Game} game */
+export function breakStructure(game) {
+  const s = breakTarget(game);
+  if (!s) {
+    const f = facingTile(game);
+    const pit = structureAt(game, f.tx, f.ty);
+    notify(game, pit && pit.natural ? "This old stone fire pit won't budge." : 'Face something you built to break it.');
+    return;
+  }
+  const name = STRUCTURES[s.type].name;
+  const refund = breakRefund(s);
+  const list = Object.entries(refund).map(([k, n]) => `${n} ${itemName(game, k)}`).join(', ');
+  if (!game.breakArm || game.breakArm.id !== s.id || game.time - game.breakArm.t > 2) {
+    game.breakArm = { id: s.id, t: game.time };
+    notify(game, `Break ${name}? Press B again (get back ${list || 'nothing'}).`, '#ffbe3b');
+    return;
+  }
+  game.breakArm = null;
+  game.run.structures = game.run.structures.filter((x) => x !== s);
+  rebuildStructIndex(game);
+  for (const [k, n] of Object.entries(refund)) addItem(game, k, n);
+  let extra = '';
+  if (s.type === 'cache' && s.store) {
+    const back = FOOD_IDS.reduce((n, id) => n + (s.store[id] || 0), 0);
+    for (const id of FOOD_IDS) addItem(game, id, s.store[id] || 0);
+    if (back) extra = ` Recovered ${back} stored food.`;
+  }
+  floater(game, list ? `+${list}` : 'BROKEN', '#ffbe3b');
+  notify(game, `Broke the ${name}.${extra}`);
+  sfx.chop();
 }
 
 // ---------------------------------------------------------------------------

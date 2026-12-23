@@ -42,7 +42,7 @@ const TEMPLATE = /* html */ `
   <div id="ow-msgs"></div>
   <div id="ow-prompt"></div>
   <div id="ow-inv"></div>
-  <div id="ow-keys">E ACT &bull; SHIFT RUN &bull; C CRAFT &bull; F EAT &bull; H HEAL &bull; T TORCH &bull; Z SLEEP &bull; TAB SKILLS &bull; J JOURNAL &bull; M MAP</div>
+  <div id="ow-keys">E ACT &bull; SHIFT RUN &bull; C CRAFT &bull; F EAT &bull; H HEAL &bull; T TORCH &bull; Z SLEEP &bull; TAB SKILLS &bull; J JOURNAL &bull; M MAP &bull; B BREAK</div>
 
   <div id="ow-touch">
     <div id="ow-stick"><div id="ow-knob"></div></div>
@@ -55,6 +55,7 @@ const TEMPLATE = /* html */ `
       </div>
       <div class="ow-trow">
         <button type="button" class="t-btn sm" id="tb-bag">BAG</button>
+        <button type="button" class="t-btn sm" id="tb-break">BREAK</button>
         <button type="button" class="t-btn" id="tb-run">RUN</button>
         <button type="button" class="t-btn jump" id="tb-act">ACT</button>
       </div>
@@ -79,7 +80,7 @@ const TEMPLATE = /* html */ `
  * @param {import('../../core/scenes.js').SceneContext} ctx
  * @param {Game} game
  * @param {{
- *   act: () => void, eat: () => void, heal: () => void, torch: () => void, sleep: () => void,
+ *   act: () => void, eat: () => void, heal: () => void, torch: () => void, sleep: () => void, brk: () => void,
  *   craft: (r: import('../../state/items.js').Recipe) => void, quit: () => void, abandon: () => void,
  *   pause: (open: boolean) => void,
  * }} h
@@ -150,6 +151,7 @@ export function createHud(ctx, game, h) {
   bindTap(listen, $('tb-torch'), (e) => { e.preventDefault(); h.torch(); });
   bindTap(listen, $('tb-sleep'), (e) => { e.preventDefault(); h.sleep(); });
   bindTap(listen, $('tb-bag'), (e) => { e.preventDefault(); openPanel('craft'); });
+  bindTap(listen, $('tb-break'), (e) => { e.preventDefault(); h.brk(); });
   bindHold(listen, $('tb-run'), () => { touch.run = true; }, () => { touch.run = false; });
 
   /** @type {number | null} */
@@ -292,12 +294,13 @@ export function createHud(ctx, game, h) {
   let mapT = 0;
   let uiT = 0;
 
-  /** @param {string} label */
-  function setPrompt(label) {
-    if (label === lastPrompt) return;
-    lastPrompt = label;
-    el.prompt.textContent = label ? `[E] ${label}` : '';
-    el.prompt.classList.toggle('show', !!label);
+  /** @param {string} label @param {string} [brk] secondary "[B] BREAK ..." hint */
+  function setPrompt(label, brk = '') {
+    const key = label + '|' + brk;
+    if (key === lastPrompt) return;
+    lastPrompt = key;
+    el.prompt.innerHTML = (label ? `[E] ${escapeHtml(label)}` : '') + (brk ? `<small>[B] ${escapeHtml(brk)}</small>` : '');
+    el.prompt.classList.toggle('show', !!(label || brk));
     el.act.classList.toggle('ready', !!label);
   }
 
