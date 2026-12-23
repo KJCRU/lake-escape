@@ -11,7 +11,7 @@ import {
   createGame, updatePlayer, saveGame, snapshot, notify, addXp, unlockReel, hurt,
   nearLitFire, nearShelter, facingTile, playerTile, skill, campInfo,
 } from './game.js';
-import { getInteraction, craft, eat, heal, lightTorch, sleep, updateFishing, fishingAct, endFishing, breakStructure, breakTarget } from './actions.js';
+import { getInteraction, craft, eat, heal, lightTorch, sleep, updateFishing, fishingAct, endFishing, breakStructure, breakTarget, syncPickup } from './actions.js';
 import { STRUCTURES } from '../../state/items.js';
 import { updateWildlife } from './wildlife.js';
 import { createRenderer } from './render.js';
@@ -232,12 +232,8 @@ function create(ctx) {
       if (day === C.FINAL_DAY) notify(game, 'The blizzard arrives at NOON.', '#ff595e');
     }
 
-    // Missed chopper: try again tomorrow
-    const f = run.flags;
-    if (f.radioRepaired && day === f.pickupDay && C.hourOf(run.minutes) >= 16 && day < C.FINAL_DAY) {
-      f.pickupDay = day + 1;
-      notify(game, `A chopper circled the summit and left. Next pass: DAY ${f.pickupDay}.`, '#ffbe3b');
-    }
+    // Missed chopper (awake or asleep): reschedule
+    syncPickup(game);
 
     // Hourly autosave
     const hour = Math.floor(run.minutes / 60);

@@ -520,8 +520,13 @@ export function sleep(game) {
 
   const run = game.run;
   const start = run.minutes;
-  const night = C.isNight(start) || C.hourOf(start) < C.daylight(C.dayOf(start)).dawn + 1;
-  const end = night ? C.nextDawn(start) : start + 240;
+  // Night: sleep to dawn. Day: a 4h nap. Never sleep through the chopper.
+  const night = C.isNight(start);
+  let end = night ? C.nextDawn(start) : start + 240;
+  const f = run.flags;
+  const pickupAt = f.radioRepaired ? (f.pickupDay - 1) * C.MIN_PER_DAY + 8 * 60 : -1;
+  const wakeForChopper = pickupAt > start && pickupAt < end;
+  if (wakeForChopper) end = pickupAt;
   const { tx, ty } = playerTile(game);
   const camp = campInfo(game, tx, ty);
   const shelter = run.structures.some((s) => s.type === 'shelter' && Math.hypot(s.x - tx, s.y - ty) <= 2);
@@ -597,9 +602,32 @@ export function sleep(game) {
   const hrs = Math.round((run.minutes - start) / 60);
   const gained = Math.round(p.health - hp0);
   notify(game, `You slept ${hrs}h. ${C.formatClock(run.minutes).time}${gained > 0 ? `  +${gained} HP` : gained < 0 ? `  ${gained} HP` : ''}`, '#8ecae6');
+  if (wakeForChopper && !died) notify(game, 'You wake to the distant thump of rotor blades! Get to the SUMMIT BEACON!', '#3be8b0');
+  syncPickup(game);
   for (const r of report) notify(game, r, '#ffbe3b');
   if (!camp.fire && night) notify(game, 'Tip: sleep by a fire + lean-to to stay warm and safe.', '#8ecae6');
   return { ok: true, died, blizzard };
+}
+
+/**
+ * If the pickup window passed (asleep or not), the radio reschedules for the
+ * next window still to come, as long as there's a day left before the blizzard.
+ * @param {Game} game
+ */
+export function syncPickup(game) {
+  const f = game.run.flags;
+  if (!f.radioRepaired) return;
+  const day = C.dayOf(game.run.minutes);
+  const hour = C.hourOf(game.run.minutes);
+  const missed = day > f.pickupDay || (day === f.pickupDay && hour >= 16);
+  if (!missed) return;
+  const next = hour < 8 ? day : day + 1;
+  if (next > C.FINAL_DAY) {
+    if (!f.lastPickupMissed) { f.lastPickupMissed = true; notify(game, 'The radio is silent. No more choppers before the storm.', '#ff595e'); }
+    return;
+  }
+  f.pickupDay = next;
+  notify(game, `You missed the chopper. Radio: "We'll try again DAY ${next}, 08:00-16:00."`, '#ffbe3b');
 }
 
 // ---------------------------------------------------------------------------
