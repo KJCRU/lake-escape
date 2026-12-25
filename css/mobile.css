@@ -1,0 +1,99 @@
+/* Phone fit. Loaded last so it wins over the scene stylesheets.
+   1) 100vh on mobile browsers is the height with the address bar HIDDEN, so the
+      bottom of the game sat under the toolbar. dvh is the height actually visible.
+   2) viewport-fit=cover lets the page run under notches and the home bar, so
+      anything pinned to an edge is pushed in by the safe-area insets. */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+#app { height: 100vh; height: 100dvh; }
+body[data-mode="full"] #stage { height: 100vh; height: 100dvh; }
+@supports (height: 100dvh) {
+  body[data-mode="framed"] #stage { width: min(100vw - 24px, calc((100dvh - 96px) * 16 / 9)); }
+}
+
+/* Edge-pinned HUD and controls respect notches / home indicator. */
+#hud, #ow-hud {
+  top: calc(8px + var(--sat));
+  left: calc(8px + var(--sal));
+  right: calc(8px + var(--sar));
+}
+#ow-inv { left: calc(8px + var(--sal)); right: calc(8px + var(--sar)); bottom: calc(8px + var(--sab)); }
+#ow-msgs { left: calc(10px + var(--sal)); }
+#ow-keys { right: calc(10px + var(--sar)); bottom: calc(30px + var(--sab)); }
+
+@media (hover: none) and (pointer: coarse), (max-width: 768px) {
+  #touch {
+    bottom: calc(12px + var(--sab));
+    left: calc(12px + var(--sal));
+    right: calc(12px + var(--sar));
+  }
+  #ow-touch {
+    inset: auto calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal));
+  }
+  /* Inventory sits top-centre on phones, just under the IDEA button. */
+  #ow-inv { bottom: auto; top: calc(36px + var(--sat)); left: 50%; right: auto; }
+  #ow-msgs, #ow-prompt { bottom: calc(124px + var(--sab)); }
+  #ow-prompt { right: calc(10px + var(--sar)); }
+}
+
+/* Short landscape phones (most phones sideways are 320-430px tall): shrink the
+   touch controls and HUD so nothing overlaps or runs off the bottom. */
+@media (max-height: 430px) {
+  .t-btn { width: 50px; height: 50px; font-size: 13px; }
+  .t-btn.jump { width: 64px; height: 56px; font-size: 9px; }
+  .t-btn.sm { width: 44px; height: 30px; font-size: 6px; }
+  .ow-tbtns { gap: 6px; }
+  .ow-trow { gap: 5px; }
+  #ow-stick { width: 88px; height: 88px; }
+  #ow-knob { width: 38px; height: 38px; }
+  #ow-msgs, #ow-prompt { bottom: calc(100px + var(--sab)); }
+  #ow-msgs { max-width: 46vw; }
+  .ow-clock, .ow-bars { min-width: 108px; }
+  .pixel-box { padding: 4px 6px; }
+  .ow-clock-top { font-size: 8px; }
+  #ow-map { width: 72px; height: 72px; }
+  #ow-map.whole { width: 128px; height: 144px; }
+  #ow-status { max-width: 160px; }
+}
+
+/* Any card taller than the screen scrolls instead of being clipped top and bottom. */
+.overlay {
+  padding: calc(10px + var(--sat)) calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal));
+}
+.card { max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+/* Title menu on a short landscape phone: tighten everything so it fits whole. */
+@media (max-height: 500px) {
+  .menu-card { padding: 14px 18px; }
+  .menu-card .title { font-size: 20px; margin-bottom: 6px; }
+  .menu-card .subtitle { font-size: 7px; line-height: 1.6; margin-bottom: 10px; }
+  .menu-list { gap: 9px; margin: 2px auto 10px; }
+  .menu-list .btn-pixel { font-size: 9px; padding: 8px 12px; }
+  .menu-toggles .icon-btn { font-size: 8px; padding: 5px 7px; }
+  .card { padding: 16px 18px; }
+  .card .title { font-size: 20px; margin-bottom: 8px; }
+  .card .subtitle { margin-bottom: 10px; }
+  .keys-row { margin-bottom: 10px; }
+}
+@media (max-height: 360px) {
+  .menu-card { padding: 10px 16px; }
+  .menu-card .title { font-size: 16px; }
+  .menu-card .subtitle { margin-bottom: 6px; }
+  .menu-list { gap: 6px; margin-bottom: 8px; }
+  .menu-list .btn-pixel { padding: 6px 10px; box-shadow: 0 3px 0 var(--accent-dark); }
+}
+
+/* On the title menu the IDEA button moves to the corner, clear of the card. */
+body[data-scene="menu"] #suggest,
+body[data-scene="album"] #suggest,
+body[data-scene="summary"] #suggest {
+  left: auto;
+  right: calc(8px + var(--sar));
+  transform: none;
+  align-items: flex-end;
+}

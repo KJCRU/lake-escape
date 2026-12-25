@@ -1,7 +1,7 @@
 // Service worker: lets the game install to a phone home screen and run offline.
 // Network-first, so a new deploy shows up on the next load when online;
 // the cache is only the offline fallback. Bump CACHE when files are added/removed.
-const CACHE = 'lake-escape-v3';
+const CACHE = 'lake-escape-v4';
 
 const SHELL = [
   './',
@@ -11,6 +11,7 @@ const SHELL = [
   './css/lake-escape.css',
   './css/main.css',
   './css/menu.css',
+  './css/mobile.css',
   './css/overworld.css',
   './assets/fonts/PressStart2P-Regular.ttf',
   './assets/icons/icon-192.png',

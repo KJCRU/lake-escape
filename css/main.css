@@ -312,5 +312,5 @@ body[data-mode="framed"] #suggest { display: none; }
   padding: 6px;
 }
 .sg-note { font-size: 7px; color: #9fb7cc; line-height: 1.5; }
-/* Lake Escape has a progress bar at top-centre: sit the IDEA button under it. */
-body[data-scene="lakeEscape"] #suggest { top: calc(52px + env(safe-area-inset-top)); }
+/* The Lake Escape chase is short and its HUD fills the top edge on phones. */
+body[data-scene="lakeEscape"] #suggest { display: none; }
