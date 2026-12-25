@@ -1,0 +1,17 @@
+name: Suggestion
+description: An idea, bug or balance note from the in-game IDEA button.
+labels: ["suggestion"]
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: Suggestion
+      description: What would make Lake Escape better?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Game context
+      description: Filled in automatically by the game.
+      render: text

@@ -3,6 +3,7 @@ import { audio } from './core/audio.js';
 import { startLoop } from './core/loop.js';
 import { createSceneManager } from './core/scenes.js';
 import { createSave } from './state/save.js';
+import { mountSuggestions } from './ui/suggest.js';
 import menu from './scenes/menu.js';
 import album from './scenes/album.js';
 import intro from './scenes/cutscenes/crashCove.js';
@@ -42,7 +43,11 @@ const scenes = createSceneManager({ registry, base: { canvas, g, ui, below, save
 const requested = new URLSearchParams(location.search).get('scene');
 scenes.go(requested && requested in registry ? requested : 'menu');
 
+// IDEA button: floats over every scene and opens a pre-filled GitHub issue.
+mountSuggestions(/** @type {HTMLElement} */ (document.getElementById('stage')), () => scenes.name);
+
 startLoop((dt) => {
+  if (document.body.dataset.scene !== scenes.name) document.body.dataset.scene = scenes.name;
   scenes.update(dt);
   scenes.render();
 });
